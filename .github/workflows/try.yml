@@ -62,7 +62,6 @@ jobs:
               map(job_to_md) | join("\n") + "\n"
             end;
           "<!--try-conclusion-comment-->\n## [Try](\(.jobs[] | select(.name == "try / generate-matrix") | .url + "#step:4:18")) run for [comment](\($comment))\n\n" +
-          "\(.jobs[] | select(.name == "try / conclusion") | job_to_md)\n\n" +
           ([.jobs[] | select(.name | startswith("try / target")) | select(.name | contains("matrix.pretty") | not ) | . as $job |
           {conclusion: $job.conclusion, name: ($job.name | capture("\\((?<name>[^,]+),.*") | .name), url: $job.url, steps: $job.steps } ] |
           group_by(if .conclusion == "success" then "success" else "failure" end) |
