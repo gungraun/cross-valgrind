@@ -127,4 +127,4 @@ code caps each boot environment entry — which carries that command line — at
    (`patch -p0` if the diff has no `a/` `b/` prefixes, `git apply` for
    checkouts instead of release tarballs.)
 5. Document it here: context, expected behavior, what it does, drop-when.
-6. Rebuild the affected targets and add a `.changes/<pr>.json` entry.
+6. Rebuild the affected targets and record the change in `CHANGELOG-cross-valgrind.md`.

@@ -64,8 +64,7 @@
 ## Branches and Pull Requests
 
 - Day-to-day work lands on `develop` and merges to `main` via PR (CI also uses `staging`/`trying` merge-queue branches).
-- Every PR adds a changelog entry: `.changes/${pr}.json` (issue entries: `_${issue}.json`; multiple PRs: `${pr1}-${pr2}.json`; array for multiple changes). Fields: `description`, `type` (`added`/`changed`/`fixed`/`removed`/`internal`), optional `issues`, `breaking`. See `.changes/README.md` and `.changes/template`.
-- Fork-specific changes go to `CHANGELOG-cross-valgrind.md`; `CHANGELOG.md` is inherited from upstream.
+- Record fork-specific changes in `CHANGELOG-cross-valgrind.md`. Do not edit `.changes/` or `CHANGELOG.md` — they exist for upstream `cross` binary releases and are unused in this image-only fork.
 - Before committing, run `cargo fmt --check` (`cargo fmt`), the clippy command above, and the test command.
 - CONTRIBUTING.md points to upstream cross-rs conduct and discussions.
 
@@ -74,5 +73,5 @@
 - The `cross` binary is upstream code: leave `src/` untouched unless a change is required to make tests work. This fork is about the images, not the tool.
 - Valgrind support uses `qemu-system` runners only; do not route through `qemu-user`. Valgrind lives inside the image, not in the container engine.
 - `.cargo/config.toml` defines the `xtask` and `build-docker-image` cargo aliases — don't remove them, and use string-literal form for any new cargo config values (comment there explains why).
-- There is no CI enforcement of changelog entries or spelling in this fork; the conventions above still apply.
+- There is no CI enforcement of spelling in this fork; the convention above still applies.
 - Never modify or reset the `docker/cross-toolchains` submodule checkout beyond what a task requires.
