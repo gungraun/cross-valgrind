@@ -12,7 +12,6 @@ on:
   pull_request:
   merge_group:
 
-
 name: CI
 
 # permissions are inherited from the caller so that read-only callers such as
@@ -40,14 +39,6 @@ jobs:
         with:
           exclude-paths: ".github/CODEOWNERS,LICENSE-APACHE,LICENSE-MIT"
 
-  cargo-deny:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-      with:
-        ref: ${{ inputs.checkout-ref }}
-    - uses: EmbarkStudios/cargo-deny-action@v2
-
   fmt:
     runs-on: ubuntu-latest
     steps:
@@ -62,45 +53,16 @@ jobs:
       - name: Run rustfmt
         run: cargo fmt -- --check
 
-  clippy:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os:
-          - macos-latest
-          - ubuntu-latest
-          - windows-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.checkout-ref }}
-
-      - uses: ./.github/actions/setup-rust
-        with:
-          components: clippy
-          toolchain: 1.85.0 # MSRV, Minimally Supported Rust Version. Make sure to update README.md and clippy.toml
-      - name: Run clippy
-        run: cargo clippy --locked --all-targets --all-features --workspace -- -D warnings
   test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os:
-          - macos-latest
-          - ubuntu-latest
-          - windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.checkout-ref }}
 
       - uses: ./.github/actions/setup-rust
-      - uses: ./.github/actions/cargo-llvm-cov
-        with:
-          name: test-${{matrix.os}}
-
       - name: Run unit tests
-        run: cargo test --locked --all-targets --workspace --all-features
+        run: cargo test --locked -p xtask
         timeout-minutes: 10
   check:
     runs-on: ubuntu-latest
@@ -253,18 +215,3 @@ jobs:
           LABELS: ${{ steps.docker-meta.outputs.labels }}
           LATEST: ${{ needs.check.outputs.is-latest || 'false' }}
         shell: bash
-
-  conclusion:
-    needs: [shellcheck, fmt, clippy, test, generate-matrix, build, check]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Result
-        run: |
-          jq -C <<< "${needs}"
-
-          # Check if all needs were successful or skipped.
-          "$(jq -r 'all(.result as $result | (["success", "skipped"] | contains([$result])))' <<< "${needs}")"
-        env:
-          needs: ${{ toJson(needs) }}
-

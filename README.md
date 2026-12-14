@@ -146,7 +146,7 @@ This repository publishes a small set of tags.
 - `edge`: additional branch-build tag as produced by the current tagging logic
 - `latest`: highest image release tag according to this fork's version ordering,
   which also considers alpha and beta tags
-- `3.28.0-1`: stable image revision built from Git tag `v3.28.0-1`. Pin this tag
+- `3.28.1-1`: stable image revision built from Git tag `v3.28.1-1`. Pin this tag
   in production instead of `latest`.
 
 Examples:
@@ -155,7 +155,7 @@ Examples:
 ghcr.io/gungraun/aarch64-unknown-linux-gnu:main
 ghcr.io/gungraun/aarch64-unknown-linux-gnu:edge
 ghcr.io/gungraun/aarch64-unknown-linux-gnu:latest
-ghcr.io/gungraun/aarch64-unknown-linux-gnu:3.28.0-1
+ghcr.io/gungraun/aarch64-unknown-linux-gnu:3.28.1-1
 ```
 
 ## Supported Targets
