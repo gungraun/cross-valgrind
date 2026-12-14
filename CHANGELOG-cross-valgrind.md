@@ -21,6 +21,19 @@ Image releases use the bundled Valgrind version plus a fork-specific suffix.
 
 ## [Unreleased]
 
+## [3.28.1-1] - 2026-12-14
+
+### Changed
+
+- Update Valgrind to 3.28.1 in all target images.
+- Refresh `valgrind-cross-compile-arm-tests.patch` for Valgrind 3.28.1's
+  `configure` script.
+
+### Removed
+
+- Drop `valgrind-mips-open_tree_attr.patch` (included upstream in Valgrind
+  3.28.1).
+
 ## [3.28.0-1] - 2026-11-27
 
 ### Changed

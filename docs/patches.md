@@ -16,34 +16,10 @@ every patch whenever the patched component is version-bumped.
 | Patch | Applied by | Targets | Kind |
 | --- | --- | --- | --- |
 | `valgrind-cross-compile-arm-tests.patch` | `valgrind.sh` (`patch -p0`) | all | cross-compile fallback |
-| `valgrind-mips-open_tree_attr.patch` | `valgrind.sh` (`patch -p1`) | mipsel, mips64el | upstream backport |
 | `valgrind-mips-sa_flags.patch` | `valgrind.sh` (`patch -p1`) | mipsel, mips64el | fork-only guard |
 | `valgrind-s390x-cachegrind.patch` | `valgrind.sh` (`patch -p1`) | s390x | fork-only fallback |
 | `zlib-s390x-vx.patch` | `zlib.sh` (`patch -p1`) | s390x | build flag fix |
 | `qemu-malta-kernel-cmdline.patch` | `qemu.sh` (`git apply`) | mipsel, mips64el | capacity limit fix |
-
-## `valgrind-mips-open_tree_attr.patch` — missing mips syscall number
-
-**Context.** Valgrind 3.28.0 added a wrapper for the new `open_tree_attr`
-syscall (upstream commit `ca60092a2`, bug 521054). The table entry
-`LINXY(__NR_open_tree_attr, sys_open_tree_attr)` was appended to *every*
-architecture's syscall table, but the `__NR_open_tree_attr` number define was
-only added to the non-mips `vki-scnums-*.h` headers. Both mips images
-therefore failed to compile coregrind with
-`m_syswrap/syswrap-mips32-linux.c:1195:4: error: '__NR_open_tree_attr' undeclared here`.
-The break surfaced on `main` after PR #34 merged — image builds only run on
-push to `main`, never on pull requests. Valgrind 3.27.1 predates the wrapper
-and was unaffected.
-
-**What it does.** Verbatim backport of upstream commit
-[137816076](https://sourceware.org/git/?p=valgrind.git;a=commit;h=1378160766199b554aa60a7a7bd4f01449faaa85)
-"mips: Add missing open_tree_attr syscall definition":
-`#define __NR_open_tree_attr (__NR_Linux + 467)` for mips32 and for mips64
-(n32 and n64). Expected behavior is restored — `open_tree_attr` is wrapped on
-mips like on every other architecture.
-
-**Drop when.** The first Valgrind release that contains commit 137816076
-(anything after 3.28.0).
 
 ## `valgrind-cross-compile-arm-tests.patch` — configure checks without cross-compile fallback
 
@@ -54,16 +30,19 @@ except `x86_64-unknown-linux-gnu` cross-compile Valgrind on x86_64 CI runners,
 so `configure` aborted with `cannot run test program while cross compiling`
 for every cross-compiled target, ARM or not. The break surfaced on `main`
 after the Valgrind 3.28.0 bump (PR #33) merged; pull request CI does not build
-images.
+images. Valgrind 3.28.1 still omits the cross-compile fallback and regenerated
+`configure` with Autoconf 2.73, so the patch was refreshed for 3.28.1.
 
 **What it does.** When `cross_compiling=yes`, both checks report "no" instead
 of aborting. Native builds are unchanged. The checks only gate building
 Valgrind's own ARM-specific test binaries, which these images never build or
 install.
 
-**Drop when.** A Valgrind release adds cross-compiling fallbacks to these
-checks. Note the patch touches the *generated* `configure` script, so it must
-be regenerated from `configure.ac` if it stops applying.
+**Drop when.** The first Valgrind release that contains upstream commit
+[74e91f297](https://sourceware.org/git/?p=valgrind.git;a=commit;h=74e91f2970fc90a76f616c679a81b98e1f303257)
+(Bug 5277723, fixed on `master` for 3.29, not backported to 3.28.1). Note the
+patch touches the *generated* `configure` script, so it must be regenerated if
+it stops applying.
 
 ## `valgrind-mips-sa_flags.patch` — kernel sa_flags assert on mips
 
